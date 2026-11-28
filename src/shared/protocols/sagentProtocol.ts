@@ -28,6 +28,7 @@ import type { SagentCommandDescriptor } from "../features/commandSurface/command
 import {
   isRecord,
   stringArray,
+  stringValue,
 } from "./nativeWire";
 
 export type { SagentCommandDescriptor } from "../features/commandSurface/commandSurface";
@@ -293,10 +294,10 @@ export function parseSagentInitializeResult(
     }
   }
   return {
-    protocol: typeof response.protocol === "string" ? response.protocol : "",
+    protocol: stringValue(response.protocol),
     implementation: {
-      name: typeof implementation.name === "string" ? implementation.name : "",
-      version: typeof implementation.version === "string" ? implementation.version : "",
+      name: stringValue(implementation.name),
+      version: stringValue(implementation.version),
       ...(typeof implementation.serverPath === "string"
         ? { serverPath: implementation.serverPath }
         : {}),
@@ -363,12 +364,8 @@ export function parseSagentSkillList(
 ): SagentSkillInfo[] {
   if (!Array.isArray(response.skills)) return [];
   return response.skills.flatMap((value) => {
-    if (!isRecord(value) || typeof value.name !== "string") return [];
-    return [{
-      name: value.name,
-      description: typeof value.description === "string" ? value.description : "",
-      source: value.source === "project" || value.source === "builtin" ? value.source : "user",
-    } satisfies SagentSkillInfo];
+    const parsed = parseSagentSkill(value);
+    return parsed ? [parsed] : [];
   });
 }
 
@@ -378,12 +375,8 @@ export function parseSagentRekursivContext(
   const mode = response.mode === "rekursiv" ? "rekursiv" : "standard";
   const skills = Array.isArray(response.skills)
     ? response.skills.flatMap((value) => {
-        if (!isRecord(value) || typeof value.name !== "string") return [];
-        return [{
-          name: value.name,
-          description: typeof value.description === "string" ? value.description : "",
-          source: value.source === "project" || value.source === "builtin" ? value.source : "user",
-        } satisfies SagentSkillInfo];
+        const parsed = parseSagentSkill(value);
+        return parsed ? [parsed] : [];
       })
     : [];
   const environment: SagentRekursivContext["environment"] = {};
@@ -416,6 +409,15 @@ export function parseSagentRekursivContext(
     skills,
     environment,
   };
+}
+
+function parseSagentSkill(value: unknown): SagentSkillInfo | undefined {
+  if (!isRecord(value) || typeof value.name !== "string") return undefined;
+  return {
+    name: value.name,
+    description: stringValue(value.description),
+    source: value.source === "project" || value.source === "builtin" ? value.source : "user",
+  } satisfies SagentSkillInfo;
 }
 
 function parseSagentCommandDescriptor(
@@ -488,7 +490,7 @@ export function parseProviderUsage(
   return {
     provider: requiredString(raw.provider, "provider"),
     ...(typeof raw.account === "string" ? { account: raw.account } : {}),
-    summary: typeof raw.summary === "string" ? raw.summary : "",
+    summary: stringValue(raw.summary),
     details: stringArray(raw.details),
     ...(isRecord(raw.raw) ? { raw: raw.raw } : {}),
   };
@@ -549,9 +551,9 @@ function parseProviderState(value: Record<string, unknown>): SagentProviderState
   const customConfigRaw = isRecord(value.customConfig) ? value.customConfig : undefined;
   const customConfig: CustomProviderConfig | undefined = customConfigRaw
     ? {
-        baseUrl: typeof customConfigRaw.baseUrl === "string" ? customConfigRaw.baseUrl : "",
+        baseUrl: stringValue(customConfigRaw.baseUrl),
         hasApiKey: customConfigRaw.hasApiKey === true,
-        model: typeof customConfigRaw.model === "string" ? customConfigRaw.model : "",
+        model: stringValue(customConfigRaw.model),
       }
     : undefined;
   const allProvidersRaw = Array.isArray(value.allProviders) ? value.allProviders : undefined;
@@ -564,7 +566,7 @@ function parseProviderState(value: Record<string, unknown>): SagentProviderState
             ? entry.category
             : "api",
         isConfigured: entry.isConfigured === true,
-        authHint: typeof entry.authHint === "string" ? entry.authHint : "",
+        authHint: stringValue(entry.authHint),
         models: stringArray(entry.models),
       }))
     : undefined;
