@@ -9,6 +9,10 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import { installSagent } from "./sagentInstaller";
 import {
+  DEFAULT_TRACKINIZER_URL,
+  readSagentRekursivConfiguration,
+} from "./config";
+import {
   parseNativeAgentSessionState,
   parseNativeSessionState,
 } from "./adapters/nativeSessionAdapter";
@@ -48,7 +52,6 @@ import { isRecord } from "../../shared/protocols/nativeWire";
 // 3. Images are not supported: The CLI input format takes text alone.
 // Prefer migrating to direct API or the ACP provider (e.g., "acp/agy" or direct model provider).
 const defaultVscodeModel = "google-cli/gemini-flash-3.8";
-const defaultTrackinizerUrl = "http://127.0.0.1:8765";
 const maxStderrLength = 12_000;
 
 function sessionParams(sessionId: string): Record<string, unknown> {
@@ -174,14 +177,8 @@ export class SagentClient implements vscode.Disposable {
     const tools = configuration.get<unknown[]>("tools", []).filter(
       (value): value is string => typeof value === "string",
     );
-    const mode = configuration.get<string>("mode", "standard");
-    const skillDirectories = configuration.get<unknown[]>("rekursivSkillDirectories", []).filter(
-      (value): value is string => typeof value === "string" && value.length > 0,
-    );
-    const selectedSkills = configuration.get<unknown[]>("rekursivSkills", []).filter(
-      (value): value is string => typeof value === "string" && value.length > 0,
-    );
-    const trackinizerUrl = configuration.get<string>("trackinizerUrl", "") || defaultTrackinizerUrl;
+    const rekursiv = readSagentRekursivConfiguration();
+    const { mode, skillDirectories, selectedSkills, trackinizerUrl } = rekursiv;
     const bundledSkillDirectories = this.bundledSkillDirectories(
       selectedSkills.length > 0 ? selectedSkills : ["trackinizer", "priml", "configgle"],
     );
@@ -204,7 +201,7 @@ export class SagentClient implements vscode.Disposable {
       shell: false,
       env: {
         ...process.env,
-        TRACKINIZER_URL: trackinizerUrl,
+        TRACKINIZER_URL: trackinizerUrl || DEFAULT_TRACKINIZER_URL,
       },
       stdio: ["pipe", "pipe", "pipe"],
     });

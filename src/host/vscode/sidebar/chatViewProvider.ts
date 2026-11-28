@@ -9,6 +9,10 @@ import {
 } from "../../state/conversationStore";
 import { SagentClient, SagentExecutableMissingError } from "../../sagent/sagentClient";
 import {
+  DEFAULT_TRACKINIZER_URL,
+  readSagentRekursivConfiguration,
+} from "../../sagent/config";
+import {
   nativeRuntimeActions,
   nativeRuntimeActivityEvent,
 } from "../../sagent/adapters/nativeRuntimeAdapter";
@@ -40,8 +44,6 @@ import { SagentSessionTreeDataProvider, type SagentSessionItem } from "./session
 import { SagentSwarmTreeDataProvider } from "./swarmTreeProvider";
 import type { ExtensionToWebviewMessage } from "../../../shared/protocols/webviewProtocol";
 import { isRecord } from "../../../shared/protocols/nativeWire";
-
-const DEFAULT_TRACKINIZER_URL = "http://127.0.0.1:8765";
 
 async function isUrlReachable(targetUrl: string, timeoutMs = 250): Promise<boolean> {
   try {
@@ -324,9 +326,8 @@ export class SagentViewProvider implements vscode.WebviewViewProvider, vscode.Di
         : [];
 
       const configuration = vscode.workspace.getConfiguration("sagent");
-      const mode = configuration.get<string>("mode", "standard") === "rekursiv" ? "rekursiv" : "standard";
-      const configuredSkillDirectories = configuration.get<string[]>("rekursivSkillDirectories", []);
-      const trackinizerUrl = configuration.get<string>("trackinizerUrl", "") || DEFAULT_TRACKINIZER_URL;
+      const rekursiv = readSagentRekursivConfiguration();
+      const { mode, skillDirectories: configuredSkillDirectories, trackinizerUrl } = rekursiv;
       const isTrackinizerReachable = await isUrlReachable(trackinizerUrl);
 
       const trackinizerChecks = [
@@ -425,7 +426,7 @@ export class SagentViewProvider implements vscode.WebviewViewProvider, vscode.Di
       return;
     }
     const configuration = vscode.workspace.getConfiguration("sagent");
-    const trackinizerUrl = configuration.get<string>("trackinizerUrl", "") || DEFAULT_TRACKINIZER_URL;
+    const { trackinizerUrl } = readSagentRekursivConfiguration();
     await configuration.update(
       "mode",
       "rekursiv",
