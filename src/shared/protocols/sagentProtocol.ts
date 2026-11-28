@@ -25,7 +25,10 @@ import type {
   SagentThinkingOutput,
 } from "../features/modelSettings/modelSettingsContract";
 import type { SagentCommandDescriptor } from "../features/commandSurface/commandSurface";
-import { isRecord } from "./nativeWire";
+import {
+  isRecord,
+  stringArray,
+} from "./nativeWire";
 
 export type { SagentCommandDescriptor } from "../features/commandSurface/commandSurface";
 
@@ -771,12 +774,6 @@ function requiredString(value: unknown, field?: string): string | undefined {
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.length > 0 ? value : undefined;
-}
-
-function stringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((entry): entry is string => typeof entry === "string")
-    : [];
 }
 
 function recordOfStrings(value: unknown): Record<string, string> {

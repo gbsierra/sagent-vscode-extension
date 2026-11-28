@@ -43,7 +43,10 @@ import { createSagentWebviewHtml } from "./chatWebviewHtml";
 import { SagentSessionTreeDataProvider, type SagentSessionItem } from "./sessionTreeProvider";
 import { SagentSwarmTreeDataProvider } from "./swarmTreeProvider";
 import type { ExtensionToWebviewMessage } from "../../../shared/protocols/webviewProtocol";
-import { isRecord } from "../../../shared/protocols/nativeWire";
+import {
+  isRecord,
+  stringValue,
+} from "../../../shared/protocols/nativeWire";
 
 async function isUrlReachable(targetUrl: string, timeoutMs = 250): Promise<boolean> {
   try {
@@ -1051,10 +1054,6 @@ function toConversationAction(event: SagentEvent): ConversationAction | undefine
     default:
       return undefined;
   }
-}
-
-function stringValue(value: unknown): string {
-  return typeof value === "string" ? value : "";
 }
 
 function commandOutputTone(value: unknown): "line" | "note" | "error" {

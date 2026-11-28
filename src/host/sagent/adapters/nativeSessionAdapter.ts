@@ -7,7 +7,11 @@ import {
   parseSagentTeamAgent,
   parseSagentTeamState,
 } from "../../../shared/protocols/sagentProtocol";
-import { isRecord } from "../../../shared/protocols/nativeWire";
+import {
+  isRecord,
+  stringArray,
+  stringValue,
+} from "../../../shared/protocols/nativeWire";
 
 /** Parses the daemon's native session and journal state. */
 export function parseNativeSessionState(
@@ -40,12 +44,6 @@ export function parseNativeAgentSessionState(
   };
 }
 
-function stringValue(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
-}
-function stringArray(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }

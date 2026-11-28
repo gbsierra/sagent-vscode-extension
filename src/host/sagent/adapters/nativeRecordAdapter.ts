@@ -4,7 +4,10 @@ import type {
   SagentNativeRecord,
   SagentToolStatus,
 } from "../../../shared/protocols/sagentProtocol";
-import { isRecord } from "../../../shared/protocols/nativeWire";
+import {
+  isRecord,
+  stringValue,
+} from "../../../shared/protocols/nativeWire";
 
 /**
  * Projects native records into this frontend's presentation actions. Completed
@@ -146,10 +149,6 @@ function legacyCategory(recordType: string): SagentNativeRecord["category"] {
     case "ToolCall": return "tool-call";
     default: return undefined;
   }
-}
-
-function stringValue(value: unknown): string {
-  return typeof value === "string" ? value : "";
 }
 
 function optionalString(value: unknown): string | undefined {

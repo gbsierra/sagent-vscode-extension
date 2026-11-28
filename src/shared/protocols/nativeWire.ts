@@ -16,3 +16,13 @@ export function nativeType(value: NativeValue): string | undefined {
   if (typeof objectType !== "string") return undefined;
   return objectType.split(".").pop();
 }
+
+export function stringValue(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+export function stringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
+}
