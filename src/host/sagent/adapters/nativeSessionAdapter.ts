@@ -7,6 +7,7 @@ import {
   parseSagentTeamAgent,
   parseSagentTeamState,
 } from "../../../shared/protocols/sagentProtocol";
+import { isRecord } from "../../../shared/protocols/nativeWire";
 
 /** Parses the daemon's native session and journal state. */
 export function parseNativeSessionState(
@@ -39,9 +40,6 @@ export function parseNativeAgentSessionState(
   };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 function stringValue(value: unknown): string {
   return typeof value === "string" ? value : "";
 }

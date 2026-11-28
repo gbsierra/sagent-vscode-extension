@@ -4,6 +4,7 @@ import type {
   SagentNativeRecord,
   SagentToolStatus,
 } from "../../../shared/protocols/sagentProtocol";
+import { isRecord } from "../../../shared/protocols/nativeWire";
 
 /**
  * Projects native records into this frontend's presentation actions. Completed
@@ -145,10 +146,6 @@ function legacyCategory(recordType: string): SagentNativeRecord["category"] {
     case "ToolCall": return "tool-call";
     default: return undefined;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function stringValue(value: unknown): string {

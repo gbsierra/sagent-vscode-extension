@@ -5,11 +5,12 @@ import type {
   SagentNativeRecord,
 } from "../../../shared/protocols/sagentProtocol";
 import type { RuntimeActivityEvent } from "../../../shared/features/runtimeActivity/runtimeActivityModel";
-
-type NativeValue = {
-  type?: unknown;
-  [key: string]: unknown;
-};
+import {
+  nativeType,
+  recordValue,
+  type NativeValue,
+  isRecord,
+} from "../../../shared/protocols/nativeWire";
 
 /**
  * Adapts Sagent's native runtime vocabulary to VS Code's conversation model.
@@ -222,21 +223,6 @@ function legacyResponseRecords(response: NativeValue): SagentNativeRecord[] {
     const recordType = nativeType(value);
     return recordType ? [{ recordType, value }] : [];
   });
-}
-
-function recordValue(value: unknown): NativeValue {
-  return isRecord(value) ? value : {};
-}
-
-function nativeType(value: NativeValue): string | undefined {
-  if (typeof value.type === "string") return value.type;
-  const objectType = value["py/object"];
-  if (typeof objectType !== "string") return undefined;
-  return objectType.split(".").pop();
-}
-
-function isRecord(value: unknown): value is NativeValue {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function textValue(value: unknown): string {

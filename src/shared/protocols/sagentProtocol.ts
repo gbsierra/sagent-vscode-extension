@@ -25,6 +25,7 @@ import type {
   SagentThinkingOutput,
 } from "../features/modelSettings/modelSettingsContract";
 import type { SagentCommandDescriptor } from "../features/commandSurface/commandSurface";
+import { isRecord } from "./nativeWire";
 
 export type { SagentCommandDescriptor } from "../features/commandSurface/commandSurface";
 
@@ -754,10 +755,6 @@ function parseSagentSessionInfo(value: unknown): SagentSessionInfo | undefined {
     records: typeof value.records === "number" ? value.records : 0,
     model: optionalString(value.model) ?? "",
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function requiredString(value: unknown): string | undefined;

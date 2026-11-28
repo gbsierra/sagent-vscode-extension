@@ -39,6 +39,7 @@ import type {
   ModelSettingsSnapshot,
   SagentProviderUsage,
 } from "../../shared/features/modelSettings/modelSettingsContract";
+import { isRecord } from "../../shared/protocols/nativeWire";
 
 // NOTE: "google-cli" is legacy/deprecated (see sagent/providers/google/cli.py) and currently has 3 major issues; you should change it:
 // 1. WSL crashing: Subprocess and terminal emulation lifecycle issues cause frequent WSL hangs and crashes.
@@ -475,10 +476,6 @@ export class SagentClient implements vscode.Disposable {
       ...(flattenValue ? {} : { value: params.value }),
     } satisfies SagentEvent);
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function formatLaunchError(error: Error & { code?: string }, command: string, cwd: string): Error {

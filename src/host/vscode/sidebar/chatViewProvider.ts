@@ -39,6 +39,7 @@ import { createSagentWebviewHtml } from "./chatWebviewHtml";
 import { SagentSessionTreeDataProvider, type SagentSessionItem } from "./sessionTreeProvider";
 import { SagentSwarmTreeDataProvider } from "./swarmTreeProvider";
 import type { ExtensionToWebviewMessage } from "../../../shared/protocols/webviewProtocol";
+import { isRecord } from "../../../shared/protocols/nativeWire";
 
 const DEFAULT_TRACKINIZER_URL = "http://127.0.0.1:8765";
 
@@ -1187,10 +1188,6 @@ function isMessage(value: unknown): value is {
 
 function isModelSettingsScope(value: unknown): value is ModelSettingsScope {
   return value === "current-agent" || value === "new-session-default";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isModelSettingsAction(value: unknown): value is ModelSettingsAction {
